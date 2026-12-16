@@ -124,3 +124,13 @@ label = "Rules reference"
 kind = "journal"
 path = "packs/rules.json"
 public = true
+
+# ---------------------------------------------------------------- display
+# What other tools (catalogue lists, Mantel) show beside a name. See hearth_protocol::display.
+
+[actor_types.npc.display]
+summary = [{ path = "level", label = "Level", role = "level" }, { path = "ac", label = "AC" }]
+filters = [{ path = "level", label = "Level", role = "level" }]
+
+[actor_types.character.display]
+summary = [{ path = "level", label = "Level", role = "level" }]

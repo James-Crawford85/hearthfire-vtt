@@ -1735,6 +1735,7 @@ name = "hearth-core"
 version = "0.2.1"
 dependencies = [
  "hearth-dice",
+ "hearth-protocol",
  "serde",
  "serde_json",
  "thiserror 1.0.69",
@@ -1782,6 +1783,17 @@ dependencies = [
  "toml 0.8.23",
  "tracing",
  "zip 2.6.1",
+]
+
+[[package]]
+name = "hearth-protocol"
+version = "0.2.1"
+dependencies = [
+ "hearth-dice",
+ "serde",
+ "serde_json",
+ "thiserror 1.0.69",
+ "uuid",
 ]
 
 [[package]]

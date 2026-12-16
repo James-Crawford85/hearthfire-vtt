@@ -39,6 +39,16 @@ All paths are relative to the package folder and can't leave it. Files are serve
 
 A world uses exactly one system, chosen when the world is created (`--system`). The smallest possible system is a manifest with one actor type (see `packages/freeform`). Hearthfire generates a sheet from the template.
 
+## Display hints
+
+A system can say how to show its actors and items where its sheets don't run, such as a catalogue list in another tool. Per type, `summary` lists short facts to show beside a name and `filters` the fields worth filtering by. `path` is a dot path into `data`; `role` (optional) says what the value means, so tools can treat it alike across systems: `level`, `challenge`, `type`, `size`, `alignment`.
+
+```toml
+[actor_types.npc.display]
+summary = [{ path = "level", label = "Level", role = "level" }, { path = "ac", label = "AC" }]
+filters = [{ path = "level", label = "Level", role = "level" }]
+```
+
 ## Rules
 
 The easiest way to make a system is the in-app [system builder](builder.md), which writes `builder.json` alongside `hearth.toml`. By hand, systems declare calculated values, lookup tables, tracked resources, actions (attack, then damage) and conditions in `hearth.toml`, and the server works them out. No scripting is needed for most games. See [rules.md](rules.md).

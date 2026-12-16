@@ -107,7 +107,8 @@ To play over the internet, forward the port on your router, or use a tunnel (Tai
 ```
 crates/
   hearth-dice       dice parser + roller (no deps beyond rand)
-  hearth-core       world model, ops, merge-patch, wire protocol
+  hearth-protocol   world model, ops, merge-patch, wire messages (what other tools depend on)
+  hearth-core       rules engine; re-exports hearth-protocol under its old paths
   hearth-packages   package manifests, registry, Rhai script host
   hearth-server     server library + the `hearthfire` binary: HTTP, WebSocket, persistence
   hearth-desktop    Tauri desktop app: launcher, hosts worlds in-process, joins others

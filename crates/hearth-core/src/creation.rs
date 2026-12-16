@@ -136,9 +136,7 @@ pub fn world_choice(step: &CreationStep, settings: &Value) -> WorldChoice {
     WorldChoice { methods, lock: settings.get("lock").and_then(Value::as_bool).unwrap_or(true) }
 }
 
-/// What the player chose: entry → a score (point buy, manual) or an index into the
-/// values or rolls (array, roll).
-pub type Assign = BTreeMap<String, i64>;
+pub use hearth_protocol::requests::Assign;
 
 /// Roll for a roll method: `count` results (default: one per entry).
 pub fn roll_scores(method: &ScoreMethod, entries: usize, roll: &mut dyn FnMut(&str) -> Result<i64, String>) -> Result<Vec<i64>, String> {

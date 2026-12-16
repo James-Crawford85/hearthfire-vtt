@@ -31,11 +31,12 @@
 A game page always comes from the server it plays on, so it runs that server's version of the web client. Versions can still drift, in two ways, and both are refused rather than allowed to misbehave:
 
 - **A page left open while the host updates.** The page keeps its old code and quietly reconnects. Every `join` message carries the client's version: the version from `/api/info` when the page loaded, kept from then on. The server refuses a join whose version isn't exactly its own, or that has none (pages from before this rule), with `{"type":"error","code":"version_mismatch","message":"This game was updated to Hearthfire 0.1.9. Reload the page…"}`. The web client reloads once to get the new code, and rejoins with its saved session if the server still has it. Older pages just show the message.
+- **Another tool joining.** Programs that aren't Hearthfire's own page (Mantel, a worldbuilding app) build against the `hearth-protocol` crate and send `protocol` (a number, `hearth_protocol::PROTOCOL`) in `join` instead of a version. They may join any server that speaks the same protocol, whatever its version; a different number is refused with the code `protocol_mismatch`. The number goes up only for changes that would break an older program.
 - **The desktop app joining a host on another version.** Before opening the game, the launcher compares its own version with the host's `/api/info` and stops with who needs to update: "Update Hearthfire" when the host is newer, "Ask the host to update" when it's older.
 
 ## One world, one document
 
-A `World` (crates/hearth-core/src/model.rs) holds scenes → tokens, actors → items, users, chat and settings. Systems never add Rust types. Their data lives in free-form JSON fields:
+A `World` (crates/hearth-protocol/src/model.rs) holds scenes → tokens, actors → items, users, chat and settings. Systems never add Rust types. Their data lives in free-form JSON fields:
 
 - `actor.data` / `item.data`: system data, seeded from the manifest `template`
 - `actor.derived`: computed on the server by the system's `prepare_actor` script; clients can't write it
@@ -44,7 +45,7 @@ A `World` (crates/hearth-core/src/model.rs) holds scenes → tokens, actors → 
 
 ## Ops
 
-Every change is an `Op` (crates/hearth-core/src/ops.rs), e.g.
+Every change is an `Op` (crates/hearth-protocol/src/ops.rs), e.g.
 
 ```json
 {"op": "token_update", "scene_id": "…", "id": "…", "patch": {"x": 140, "y": 210}}
@@ -84,3 +85,12 @@ Client scripts are ES modules running in the browser with full page access. Only
 - **Vanilla JS client, no bundler:** anyone can write a module with a text editor and hit refresh. A Rust/WASM renderer can replace `board.js` later behind the same API.
 - **JSON + merge patch:** one generic op set covers any game system. Easy to debug, easy to mirror in any language.
 - **Rhai, with WASM later:** Rhai is easy to write and safe by default. WASM plugins are on the roadmap for heavy logic.
+
+## Channels other tools use
+
+`emit` relays a message to other clients. The web client acts on two channels when a GM sends them (`hearth_protocol::channels`):
+
+- `core.journal.show` `{id, page}`: open a journal entry (at a page) for every player who can see it.
+- `core.image.show` `{src, title}`: pop a picture up for players. `src` is a server path (an upload, `/assets/…`) or a web address.
+
+A GM connection sees every applied op, so a tool keeps linked actors up to date from `applied` messages (`actor_update` patches, item ops); no extra notification is needed.

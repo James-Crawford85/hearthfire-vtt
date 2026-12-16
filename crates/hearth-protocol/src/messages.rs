@@ -25,6 +25,11 @@ pub struct JoinRequest {
     /// loaded before the server was updated) is refused with the code `version_mismatch`.
     #[serde(default)]
     pub version: Option<String>,
+    /// Tools that aren't Hearthfire's own page (such as Mantel) send the protocol number they
+    /// speak ([`PROTOCOL`](crate::PROTOCOL)) instead of a version: they may join any server of
+    /// that protocol, whatever its version. A different number is refused with `protocol_mismatch`.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub protocol: Option<u32>,
 }
 
 /// GM-only account management.
@@ -86,7 +91,7 @@ pub enum ClientMsg {
         item_id: Option<Id>,
         action: String,
         #[serde(default)]
-        options: crate::rules::ActionOptions,
+        options: crate::requests::ActionOptions,
         #[serde(default)]
         gm_only: bool,
     },
@@ -104,7 +109,7 @@ pub enum ClientMsg {
         step: String,
         method: String,
         #[serde(default)]
-        assign: crate::creation::Assign,
+        assign: crate::requests::Assign,
     },
     /// Take back an item's last level (or remove an item without levels) and what it gave.
     Regress {

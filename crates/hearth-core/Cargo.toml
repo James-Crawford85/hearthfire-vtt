@@ -1,12 +1,13 @@
 [package]
 name = "hearth-core"
-description = "World model, operations and wire protocol for HearthfireVTT"
+description = "Rules engine for HearthfireVTT, on top of hearth-protocol"
 version.workspace = true
 edition.workspace = true
 license.workspace = true
 
 [dependencies]
 hearth-dice.workspace = true
+hearth-protocol.workspace = true
 serde.workspace = true
 serde_json.workspace = true
 thiserror.workspace = true

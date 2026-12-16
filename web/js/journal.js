@@ -58,7 +58,8 @@ export class Journal {
     this.books = new Map(); // id → BookView (open windows)
     this.filter = '';
     hooks.on('op', (op) => this.onOp(op));
-    api.socket.on('core.journal.show', (p) => this.receiveShow(p));
+    api.socket.on('core.journal.show', (p, from) => this.receiveShow(p, from));
+    api.socket.on('core.image.show', (p, from) => this.receiveImage(p, from));
   }
 
   get entries() { return store.world?.journal ?? {}; }
@@ -317,6 +318,16 @@ export class Journal {
     if (!e) return; // not shared with this player
     this.open(id, { page });
     toast(`The GM shows you "${e.name}".`);
+  }
+
+  /** A picture the GM pops up (sent by other GM tools, such as Mantel). */
+  receiveImage({ src, title } = {}, from) {
+    if (store.world?.users?.[from]?.role !== 'gm' || typeof src !== 'string') return;
+    if (!/^(\/|https?:)/.test(src)) return; // a server path or a web address, nothing else
+    const name = typeof title === 'string' && title ? title : 'From the GM';
+    const w = openWindow({ id: `shown-${src}`, title: name, width: 560 });
+    w.body.replaceChildren(el('img.shown-image', { src, alt: name }));
+    toast(`The GM shows you "${name}".`);
   }
 
   // ------------------------------------------------------------------ sync

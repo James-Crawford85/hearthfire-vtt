@@ -94,6 +94,9 @@ pub struct TypeDef {
     /// Item types: what one sells for in the party's loot.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub worth: Option<String>,
+    /// How to show documents of this type outside their sheet (catalogue lists in other tools).
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub display: Option<hearth_core::display::DisplayHints>,
 }
 
 #[derive(Debug, Clone, Serialize, Deserialize)]
@@ -279,6 +282,7 @@ impl Package {
                             "label": d.label.clone().unwrap_or_else(|| k.clone()),
                             "template": d.template,
                             "sheet": d.sheet.as_deref().map(|s| self.url(s)),
+                            "display": d.display,
                         }),
                     )
                 })
@@ -532,6 +536,23 @@ mod pack_tests {
             assert!(!docs.is_empty(), "{} is empty", p.path);
             assert!(docs.iter().all(|d| d["name"].is_string()), "every entry in {} needs a name", p.path);
         }
+    }
+
+    #[test]
+    fn display_hints_reach_the_client() {
+        let dir = PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("../../packages/d20-lite");
+        let manifest: Manifest = toml::from_str(&std::fs::read_to_string(dir.join("hearth.toml")).unwrap()).unwrap();
+        let pkg = Package { manifest, dir, blueprint: None, blueprint_errors: vec![] };
+        let info = pkg.client_info();
+        let npc = &info["actor_types"]["npc"]["display"];
+        assert_eq!(npc["summary"][0]["role"], "level");
+        assert_eq!(npc["filters"][0]["path"], "level");
+        // A type without hints sends none.
+        assert!(info["item_types"]["weapon"]["display"].is_null());
+        // Hand-written hints survive a builder merge.
+        let hand = pkg.manifest.actor_types["npc"].clone();
+        let merged = builder::merge_type(TypeDef::default(), Some(&hand));
+        assert_eq!(merged.display, hand.display);
     }
 }
 

@@ -22,6 +22,20 @@ async fn send<S: SinkExt<Message> + Unpin>(sink: &mut S, msg: &ServerMsg) -> boo
     sink.send(encode(msg)).await.is_ok()
 }
 
+/// Why a client can't join, if it can't, with the error code. A tool that names its protocol
+/// must speak the server's; anything else must be the server's version exactly.
+pub fn join_refusal(req: &hearth_core::protocol::JoinRequest) -> Option<(String, &'static str)> {
+    if let Some(p) = req.protocol {
+        let server = hearth_core::PROTOCOL;
+        if p == server {
+            return None;
+        }
+        let v = env!("CARGO_PKG_VERSION");
+        return Some((format!("This game runs Hearthfire {v} (protocol {server}), but this program speaks protocol {p}. Update the older one."), "protocol_mismatch"));
+    }
+    version_mismatch(req.version.as_deref()).map(|m| (m, "version_mismatch"))
+}
+
 /// Why a client of this version can't join, if it can't: it must match the server's exactly.
 pub fn version_mismatch(client: Option<&str>) -> Option<String> {
     let server = env!("CARGO_PKG_VERSION");
@@ -49,8 +63,8 @@ async fn connection(socket: WebSocket, state: Arc<AppState>) {
     };
     // A client must run the same version of Hearthfire as the server: a page left open while the
     // server was updated (or anything else out of date) is told to reload instead of joining.
-    if let Some(message) = version_mismatch(req.version.as_deref()) {
-        let _ = send(&mut sink, &ServerMsg::Error { message, code: Some("version_mismatch".into()) }).await;
+    if let Some((message, code)) = join_refusal(&req) {
+        let _ = send(&mut sink, &ServerMsg::Error { message, code: Some(code.into()) }).await;
         return;
     }
     let joined = match state.join(req).await {
@@ -199,5 +213,22 @@ async fn run<S, R>(
                 }
             }
         }
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use hearth_core::protocol::JoinRequest;
+
+    #[test]
+    fn tools_join_by_protocol_and_pages_by_version() {
+        let page = |v: &str| JoinRequest { version: Some(v.into()), ..Default::default() };
+        assert!(join_refusal(&page(env!("CARGO_PKG_VERSION"))).is_none());
+        assert_eq!(join_refusal(&page("0.0.1")).unwrap().1, "version_mismatch");
+        assert_eq!(join_refusal(&JoinRequest::default()).unwrap().1, "version_mismatch");
+        let tool = |p: u32| JoinRequest { protocol: Some(p), version: Some("9.9.9".into()), ..Default::default() };
+        assert!(join_refusal(&tool(hearth_core::PROTOCOL)).is_none(), "any version, same protocol");
+        assert_eq!(join_refusal(&tool(hearth_core::PROTOCOL + 1)).unwrap().1, "protocol_mismatch");
     }
 }

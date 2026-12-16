@@ -646,6 +646,9 @@ pub fn merge_type(built: TypeDef, hand: Option<&TypeDef>) -> TypeDef {
     if hand.worth.is_some() {
         out.worth = hand.worth.clone();
     }
+    if hand.display.is_some() {
+        out.display = hand.display.clone();
+    }
     out
 }
 
