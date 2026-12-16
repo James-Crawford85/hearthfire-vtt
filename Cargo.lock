@@ -1732,7 +1732,7 @@ checksum = "ed5909b6e89a2db4456e54cd5f673791d7eca6732202bbf2a9cc504fe2f9b84a"
 
 [[package]]
 name = "hearth-core"
-version = "0.2.2"
+version = "0.2.3"
 dependencies = [
  "hearth-dice",
  "hearth-protocol",
@@ -1744,7 +1744,7 @@ dependencies = [
 
 [[package]]
 name = "hearth-desktop"
-version = "0.2.2"
+version = "0.2.3"
 dependencies = [
  "anyhow",
  "hearth-server",
@@ -1763,7 +1763,7 @@ dependencies = [
 
 [[package]]
 name = "hearth-dice"
-version = "0.2.2"
+version = "0.2.3"
 dependencies = [
  "rand 0.8.8",
  "serde",
@@ -1772,7 +1772,7 @@ dependencies = [
 
 [[package]]
 name = "hearth-packages"
-version = "0.2.2"
+version = "0.2.3"
 dependencies = [
  "hearth-core",
  "hearth-dice",
@@ -1787,7 +1787,7 @@ dependencies = [
 
 [[package]]
 name = "hearth-protocol"
-version = "0.2.2"
+version = "0.2.3"
 dependencies = [
  "hearth-dice",
  "serde",
@@ -1798,7 +1798,7 @@ dependencies = [
 
 [[package]]
 name = "hearth-server"
-version = "0.2.2"
+version = "0.2.3"
 dependencies = [
  "anyhow",
  "argon2",
