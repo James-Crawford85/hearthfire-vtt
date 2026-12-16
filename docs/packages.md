@@ -49,6 +49,39 @@ summary = [{ path = "level", label = "Level", role = "level" }, { path = "ac", l
 filters = [{ path = "level", label = "Level", role = "level" }]
 ```
 
+### Stat blocks
+
+A type can also say how it reads as a **stat block**, the way a monster or NPC is printed in a book, so other tools show it the way GMs are used to finding it. Sections are drawn top to bottom with a rule between them; each may hold an ability row, `label text` lines, one entry per item, and running text, in that order.
+
+```toml
+[actor_types.npc.display.statblock]
+subtitle = "{size|capital} {creature_type}[, {alignment}]"
+sections = [
+  { lines = [
+    { label = "Armor Class", text = "{ac}" },
+    { label = "Hit Points", text = "{hp.max}[ ({hit_dice})]" },
+    { label = "Challenge", text = "{cr|fraction}[ ({xp|thousands} XP)]" },
+  ] },
+  { abilities = { path = "abilities", keys = ["str", "dex", "con", "int", "wis", "cha"] } },
+  { heading = "Offense", lines = [
+    { label = "Melee", items = { kinds = ["attack"], match = { attack_type = "melee" }, text = "{description}" } },
+  ] },
+  { heading = "Actions", items = { kinds = ["weapon"], text = "*Weapon Attack:* {+attack} to hit. *Hit:* {damage}[{+damage_mod}] damage." } },
+  { text = "{notes}" },
+]
+```
+
+Texts are templates:
+
+- `{path}` is a value, looked up in what the system calculates (`derived`) first, then `data`, then the document itself (`{name}`). Lists of words are joined with commas.
+- `{+path}` shows a number with its sign (+2, −1).
+- `{path|upper}`, `{path|capital}` change case; `{path|fraction}` shows 0.5 as 1/2; `{path|thousands}` shows 12500 as 12,500.
+- Text in `[ ]` is left out when any value in it is missing. A line whose values are all missing is left out, and so is an empty section.
+- An ability row shows each ability's score (the value itself, or its `total` or `value`) and its modifier (`mod`, or the name given as `modifier`).
+- `items` picks items by `kinds` and by `match` on their `data`. In a section it makes one ***Title.*** entry per item (`title` defaults to `{name}`); in a line it joins them (`separator`, default ", "). Item templates look in the item the same way.
+
+Tools get calculated values for a catalogue entry from `POST /api/derive` (GM): send `{ "doc": {…actor} }`, get `{ "derived": {…} }` back, worked out by the system's rules and `prepare_actor`, with nothing stored. Items without ids are named `#0`, `#1`… in the answer, as stat blocks look them up. `hearth-protocol` has the renderer (`StatBlock::render`).
+
 ## Rules
 
 The easiest way to make a system is the in-app [system builder](builder.md), which writes `builder.json` alongside `hearth.toml`. By hand, systems declare calculated values, lookup tables, tracked resources, actions (attack, then damage) and conditions in `hearth.toml`, and the server works them out. No scripting is needed for most games. See [rules.md](rules.md).

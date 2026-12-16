@@ -597,4 +597,23 @@ mod d20_rules_tests {
         // A long rest restores hit points.
         assert_eq!(rest(&a, &rules, "long").0, json!({ "data": { "hp": { "value": 20 } } }));
     }
+
+    #[test]
+    fn a_bestiary_entry_reads_as_a_stat_block() {
+        let pkg = d20();
+        let rules = pkg.rules();
+        let docs: Vec<serde_json::Value> = serde_json::from_str(&std::fs::read_to_string(pkg.dir.join("packs/bestiary.json")).unwrap()).unwrap();
+        let ogre = docs.iter().find(|d| d["id"] == "ogre").unwrap().clone();
+        let actor: hearth_core::Actor = serde_json::from_value(ogre.clone()).unwrap();
+        let derived = derive(&actor, &rules).values;
+        let block = pkg.manifest.actor_types["npc"].display.as_ref().and_then(|d| d.statblock.as_ref()).expect("npc stat block");
+        let r = block.render(&ogre, &derived);
+        assert_eq!(r.subtitle.as_deref(), Some("Level 3 NPC"));
+        assert_eq!(r.sections[0].lines[0], ("Armor Class".into(), "11".into()));
+        assert_eq!(r.sections[0].lines[2], ("Speed".into(), "40 ft.".into()));
+        let str_ = &r.sections[1].abilities[0];
+        assert_eq!((str_.label.as_str(), str_.score.as_str(), str_.modifier.as_deref()), ("STR", "19", Some("+4")));
+        let actions = r.sections.iter().find(|s| s.heading.as_deref() == Some("Actions")).unwrap();
+        assert_eq!(actions.entries[0], ("Greatclub".into(), "*Weapon Attack:* +6 to hit. *Hit:* 2d8+4 damage.".into()));
+    }
 }

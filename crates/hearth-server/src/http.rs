@@ -272,6 +272,32 @@ pub async fn requires(State(state): State<Arc<AppState>>, headers: HeaderMap, Js
     Ok(Json(serde_json::json!({ "results": results })))
 }
 
+/// `POST /api/derive` `{ "doc": {…actor} }` (GM): what the system calculates for an actor that
+/// isn't in the world, such as a catalogue entry, so tools can show its totals (saves,
+/// modifiers) without making it. Nothing is stored. Answers `{ "derived": {…} }`.
+pub async fn derive(State(state): State<Arc<AppState>>, headers: HeaderMap, Json(body): Json<Value>) -> Result<Json<Value>, (StatusCode, String)> {
+    let user = session_of(&state, &headers).await?;
+    if user.role != hearth_core::Role::Gm {
+        return Err((StatusCode::FORBIDDEN, "Only the GM can do that".into()));
+    }
+    let mut doc = body.get("doc").cloned().ok_or((StatusCode::BAD_REQUEST, "Send the actor as doc".into()))?;
+    // Catalogue entries and their items may have no ids; the calculation doesn't need
+    // them, so stand-ins are used (`#0`, `#1`… for items, as stat blocks look them up).
+    if let Some(o) = doc.as_object_mut() {
+        o.entry("id").or_insert_with(|| Value::String("preview".into()));
+        if let Some(Value::Array(items)) = o.get_mut("items") {
+            for (i, item) in items.iter_mut().enumerate() {
+                if let Some(it) = item.as_object_mut() {
+                    it.entry("id").or_insert_with(|| Value::String(format!("#{i}")));
+                }
+            }
+        }
+    }
+    let actor: hearth_core::Actor = serde_json::from_value(doc).map_err(|e| (StatusCode::BAD_REQUEST, format!("Not an actor: {e}")))?;
+    let derived = state.derive_preview(&actor).unwrap_or(Value::Object(Default::default()));
+    Ok(Json(serde_json::json!({ "derived": derived })))
+}
+
 /// `POST /api/forge/preview` `{ actor_id?, item, candidates? }`: the item's price, the
 /// rules it breaks, which candidate parts fit, and crafting numbers for the actor.
 pub async fn forge_preview(State(state): State<Arc<AppState>>, headers: HeaderMap, Json(body): Json<Value>) -> Result<Json<Value>, (StatusCode, String)> {

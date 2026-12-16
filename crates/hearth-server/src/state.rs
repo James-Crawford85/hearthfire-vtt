@@ -1174,6 +1174,11 @@ impl AppState {
         Ok(())
     }
 
+    /// What the system calculates for an actor outside the world (see `POST /api/derive`).
+    pub fn derive_preview(&self, actor: &Actor) -> Option<Value> {
+        compute_derived(&self.rules(), &self.scripts.read().unwrap(), actor)
+    }
+
     /// Re-run `prepare_actor` and broadcast the result if it changed.
     fn derive(&self, world: &mut World, actor_id: &str) {
         let Some(actor) = world.actors.get(actor_id) else { return };

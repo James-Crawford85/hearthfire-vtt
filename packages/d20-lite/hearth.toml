@@ -134,3 +134,33 @@ filters = [{ path = "level", label = "Level", role = "level" }]
 
 [actor_types.character.display]
 summary = [{ path = "level", label = "Level", role = "level" }]
+
+[actor_types.npc.display.statblock]
+subtitle = "Level {level} NPC"
+sections = [
+  { lines = [
+    { label = "Armor Class", text = "{ac}" },
+    { label = "Hit Points", text = "{hp.max}" },
+    { label = "Speed", text = "{speed} ft." },
+    { label = "Initiative", text = "{+initiative}" },
+  ] },
+  { abilities = { path = "abilities", keys = ["str", "dex", "con", "int", "wis", "cha"] } },
+  { lines = [{ label = "Proficiency Bonus", text = "{+proficiency}" }] },
+  { heading = "Actions", items = { kinds = ["weapon"], text = "*Weapon Attack:* {+attack} to hit. *Hit:* {damage}[{+damage_mod}] damage." } },
+  { text = "{notes}" },
+]
+
+[actor_types.character.display.statblock]
+subtitle = "Level {level} character"
+sections = [
+  { lines = [
+    { label = "Armor Class", text = "{ac}" },
+    { label = "Hit Points", text = "{hp.max}" },
+    { label = "Speed", text = "{speed} ft." },
+    { label = "Initiative", text = "{+initiative}" },
+  ] },
+  { abilities = { path = "abilities", keys = ["str", "dex", "con", "int", "wis", "cha"] } },
+  { lines = [{ label = "Proficiency Bonus", text = "{+proficiency}" }] },
+  { heading = "Actions", items = { kinds = ["weapon"], text = "*Weapon Attack:* {+attack} to hit. *Hit:* {damage}[{+damage_mod}] damage." } },
+  { text = "{notes}" },
+]

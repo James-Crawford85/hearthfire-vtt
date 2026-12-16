@@ -113,6 +113,7 @@ pub async fn start(cfg: ServerConfig) -> anyhow::Result<RunningServer> {
         .route("/api/advance/plan", post(http::advance_plan))
         .route("/api/books", get(http::books))
         .route("/api/requires", post(http::requires))
+        .route("/api/derive", post(http::derive))
         .route("/api/forge/preview", post(http::forge_preview))
         .route("/api/forge/make", post(http::forge_make))
         .route("/api/loot", post(http::loot))
